@@ -1,0 +1,67 @@
+{
+  "validation_rows": 12000,
+  "december_rows": 31,
+  "val_pred_min": 193.71,
+  "val_pred_median": 2093.57,
+  "val_pred_mean": 2415.12,
+  "val_pred_max": 7107.14,
+  "val_rpm_by_month": {
+    "2025-11": 2.2084,
+    "2025-12": 2.27
+  },
+  "val_rpm_by_equipment": {
+    "Dry Van": 2.1354,
+    "Flatbed": 2.322,
+    "Reefer": 2.4143
+  },
+  "val_rpm_seen_vs_unseen_cities": {
+    "seen_only": 2.2394,
+    "includes_unseen": 2.2447
+  },
+  "december_chart_stats": {
+    "dec01": 842.68,
+    "dec15": 852.13,
+    "dec25": 882.77,
+    "dec31": 888.74,
+    "min": 842.68,
+    "max": 888.74,
+    "mean": 863.57
+  },
+  "component_dec_summary": {
+    "ParametricSplineHuber": {
+      "weight": 0.35,
+      "dec01": 842.43,
+      "dec15": 851.84,
+      "dec31": 888.82,
+      "mean": 863.4
+    },
+    "ParametricSplineRidge": {
+      "weight": 0.25,
+      "dec01": 842.28,
+      "dec15": 851.86,
+      "dec31": 888.34,
+      "mean": 863.25
+    },
+    "HybridResidualLGBM": {
+      "weight": 0.15,
+      "dec01": 842.98,
+      "dec15": 852.33,
+      "dec31": 888.86,
+      "mean": 863.73
+    },
+    "HybridResidualCatBoost": {
+      "weight": 0.15,
+      "dec01": 843.72,
+      "dec15": 853.2,
+      "dec31": 889.29,
+      "mean": 864.48
+    },
+    "HybridResidualXGB": {
+      "weight": 0.1,
+      "dec01": 842.52,
+      "dec15": 851.87,
+      "dec31": 888.47,
+      "mean": 863.32
+    }
+  }
+}
