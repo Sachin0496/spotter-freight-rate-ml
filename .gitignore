@@ -5,3 +5,5 @@ __pycache__/
 .DS_Store
 artifacts/report_pages/
 catboost_info/
+LOOM_SCRIPT.md
+README_original.md

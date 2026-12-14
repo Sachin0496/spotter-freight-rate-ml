@@ -59,7 +59,6 @@ A leak-free, temporally validated freight rate prediction pipeline for US truckl
 ├── validation_predictions.csv              # Final 12,000 validation predictions
 ├── score.py                                # Spotter validation & December chart script
 ├── requirements.txt
-├── LOOM_SCRIPT.md                          # 2.5-minute walkthrough script
 └── README.md
 ```
 
