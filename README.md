@@ -83,3 +83,7 @@ python score.py --predictions validation_predictions.csv --december-predictions 
 # 5. (Optional) Regenerate PDF report
 python -m src.generate_report
 ```
+
+The prediction script checks the validation and template IDs and orders the December inputs by date before fitting. It applies the supplied scorer's checks to both rounded outputs before replacing either CSV.
+
+To test export and date alignment without retraining, run `python -m unittest discover -s tests -v`. These tests replay the saved rates in a temporary directory.
