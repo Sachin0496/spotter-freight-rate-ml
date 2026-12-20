@@ -15,6 +15,7 @@ from typing import Dict, List, Tuple
 import numpy as np
 import pandas as pd
 
+from score import DECEMBER_DATES, EXPECTED_IDS, validate_december, validate_predictions
 from src.data import build_city_coordinate_map, clean_dataframe, enrich_december_inputs, load_datasets
 from src.features import FreightFeatureBuilder
 from src.models import HybridResidualGBDT, ParametricSplineHuber, ParametricSplineRidge
@@ -51,6 +52,18 @@ def build_model(name: str):
 
 def main() -> None:
     train_raw, val_raw, template, dec_raw = load_datasets()
+
+    # Mapping predictions by ID would silently collapse duplicate validation loads.
+    for label, frame in (("validation data", val_raw), ("prediction template", template)):
+        if len(frame) != len(EXPECTED_IDS) or set(frame["load_id"]) != EXPECTED_IDS:
+            raise ValueError(f"{label} must contain each expected load_id exactly once")
+
+    # Component and ensemble summaries use calendar-day positions.
+    dates = pd.to_datetime(dec_raw["date"], errors="coerce")
+    if len(dates) != len(DECEMBER_DATES) or set(dates) != set(DECEMBER_DATES):
+        raise ValueError("December inputs must contain every day of December 2025 exactly once")
+    dec_raw = dec_raw.iloc[dates.argsort()].reset_index(drop=True)
+
     train = clean_dataframe(train_raw)
     val = clean_dataframe(val_raw)
     coords = build_city_coordinate_map(train_raw, val_raw)
@@ -103,17 +116,14 @@ def main() -> None:
     pred_map = dict(zip(val["load_id"].astype(str), np.round(val_pred, 2)))
     out_val = template[["load_id"]].copy()
     out_val["predicted_rate"] = out_val["load_id"].astype(str).map(pred_map)
-    if out_val["predicted_rate"].isna().any() or (out_val["predicted_rate"] <= 0).any():
-        raise RuntimeError("Invalid validation predictions encountered!")
-
-    val_out_path = ROOT / "validation_predictions.csv"
-    out_val.to_csv(val_out_path, index=False)
-
-    # Write completed December 7-column CSV
     out_dec = dec_raw[["pickup", "delivery", "distance", "equipment", "weight", "date"]].copy()
     out_dec["predicted_rate"] = np.round(dec_pred, 2)
-    dec_out_path = ROOT / "data" / "december_chart_inputs.csv"
-    out_dec.to_csv(dec_out_path, index=False)
+
+    # Check the actual rounded submissions before replacing either previous file.
+    validate_predictions(out_val)
+    validate_december(out_dec)
+    out_val.to_csv(ROOT / "validation_predictions.csv", index=False)
+    out_dec.to_csv(ROOT / "data" / "december_chart_inputs.csv", index=False)
 
     # Comprehensive sanity checks
     val_check = val.copy()
